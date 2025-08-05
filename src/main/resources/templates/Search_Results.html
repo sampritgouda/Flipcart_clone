@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="home::layout(~{::search-content})">
+<head>
+    <title>Search Results</title>
+    
+</head>
+<body>
+<div th:fragment="search-content" class="search-results-container" >
+<div class="left-sidebar">
+    <form method="get" action="/sort" id="filterForm" class="filter-form">
+    <div class="filters">
+        <h3>Sort & Filter</h3>
+        <input type="hidden" name="query" th:value="${searchQuery}">
+
+        <!-- Sort by Price -->
+        <div class="filter-section">
+            <label><input type="radio" name="sort" value="priceAsc" onchange="submitForm()" th:checked="${sort == 'priceAsc'}"> Price: Low to High</label>
+            <label><input type="radio" name="sort" value="priceDesc" onchange="submitForm()" th:checked="${sort == 'priceDesc'}"> Price: High to Low</label>
+            <label><input type="radio" name="sort" value="ratingDesc" onchange="submitForm()" th:checked="${sort == 'ratingDesc'}"> Rating: High to Low</label>
+        </div>
+
+        <!-- Rating Filter -->
+        <div class="filter-section">
+            <label><input type="checkbox" name="minRating" value="4" onchange="submitForm()" th:checked="${minRating != null and minRating >= 4}"> Rating 4★ & above</label>
+        </div>
+
+        <!-- Price Filter -->
+        <div class="filter-section">
+            <label>Price Range:</label>
+            <div class="price-range">
+                <input type="number" name="minPrice" placeholder="Min ₹" th:value="${minPrice}">
+                <span>-</span>
+                <input type="number" name="maxPrice" placeholder="Max ₹" th:value="${maxPrice}">
+            </div>
+        </div>
+
+        <button type="submit" class="apply-btn">Apply Filters</button>
+    </div>
+</form>
+</div>
+
+    <div class="results">
+        <h4 th:text=" 'showing the results for: '+ ${searchQuery}" class="product_type"></h4>
+        <div class="product-grid">
+            <a class="product-card" th:each="p : ${products}" th:href="@{'/product/' + ${p.id}}">
+                <img th:src="${p.imageUrl}" alt="Product Image">
+                <h4 th:text="${p.name}"></h4>
+                <p th:text="'₹' + ${p.price}"></p> 
+            </a>
+        </div>
+    </div>
+</div>
+</body>
+</html>

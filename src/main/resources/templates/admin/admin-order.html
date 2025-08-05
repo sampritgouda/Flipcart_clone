@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+	th:replace="admin/base::layout(~{::content})">
+
+<head>
+<meta charset="UTF-8">
+<title>Admin - All Orders</title>
+
+</head>
+
+<body>
+	<div th:fragment="content" class="main-content">
+		<div class="topbar">
+			<h2>All Orders</h2>
+		</div>
+
+		<div th:if="${orders.size() == 0}" class="alert">No orders
+			available.</div>
+
+		<div th:if="${orders.size() > 0}" class="order-table-container">
+			<table class="order-table">
+				<thead>
+					<tr>
+						<th>Order ID</th>
+						<th>User ID</th>
+						<th>Address ID</th>
+						<th>Date</th>
+						<th>Total</th>
+						<th>Payment</th>
+						<th>Status</th>
+						<th>Actions</th>
+					</tr>
+				</thead>
+				<tbody>
+					<tr th:each="order : ${orders}">
+						<td th:text="${order.orderId}"></td>
+						<td th:text="${order.user.id}"></td>
+						<td th:text="${order.address.id}"></td>
+						<td
+							th:text="${#dates.format(order.orderDate, 'dd MMM yyyy, hh:mm a')}"></td>
+						<td th:text="'₹' + ${order.totalAmount}"></td>
+						<td th:text="${order.paymentMode}"></td>
+						<td>
+							<form class="status-form"
+								th:attr="data-order-id=${order.orderId}">
+								<select name="status">
+									<option value="PROCESSING"
+										th:selected="${order.status == 'PROCESSING'}">PROCESSING</option>
+									<option value="SHIPPED"
+										th:selected="${order.status == 'SHIPPED'}">SHIPPED</option>
+									<option value="DELIVERED"
+										th:selected="${order.status == 'DELIVERED'}">DELIVERED</option>
+									<option value="CANCELLED"
+										th:selected="${order.status == 'CANCELLED'}">CANCELLED</option>
+								</select>
+								<button type="submit">Update</button>
+							</form>
+
+						</td>
+						<td><a th:href="@{'/admin/order/view/' + ${order.orderId}}"
+							class="btn primary">View</a> <a
+							th:href="@{'/admin/order/cancel/' + ${order.orderId}}"
+							th:if="${order.status != 'CANCELLED' and order.status != 'DELIVERED'}"
+							class="btn danger"
+							onclick="return confirm('Cancel this order?');">Cancel</a></td>
+					</tr>
+				</tbody>
+			</table>
+		</div>
+	</div>
+</body>
+</html>

@@ -1,0 +1,75 @@
+<div class="address-section" th:fragment="content">
+    <h2>Manage Addresses</h2>
+    <button th:style="${(addresses == null || addresses.isEmpty()) ? 'display:block;' : 'display:none;'}" id="addAddressBtn" onclick="toggleAddressForm()">
+        <strong style="font-size: 18px;">+</strong> ADD A NEW ADDRESS
+    </button>
+
+    <!-- Add/Edit Address Form -->
+    <form id="addressForm" th:action="@{/agent/profile/address/add}" th:object="${address}" method="post" th:style="${showAddressForm} ? 'display:block' : 'display:none'">
+        <!-- Hidden field for address ID -->
+        <input type="hidden" th:field="*{id}" id="addressId" />
+
+        <input type="text" th:field="*{name}" placeholder="Full Name" id="name" />
+        <div class="error" th:if="${#fields.hasErrors('name')}" th:errors="*{name}"></div>
+
+        <input type="text" th:field="*{locality}" placeholder="Locality" id="locality" />
+        <div class="error" th:if="${#fields.hasErrors('locality')}" th:errors="*{locality}"></div>
+
+        <input type="text" th:field="*{addressLine}" placeholder="Address Line" minlength="10" maxlength="40" id="addressLine" />
+        <div class="error" th:if="${#fields.hasErrors('addressLine')}" th:errors="*{addressLine}"></div>
+
+        <input type="text" th:field="*{city}" placeholder="City" id="city" />
+        <div class="error" th:if="${#fields.hasErrors('city')}" th:errors="*{city}"></div>
+
+        <input type="text" th:field="*{state}" placeholder="State" id="state" />
+        <div class="error" th:if="${#fields.hasErrors('state')}" th:errors="*{state}"></div>
+
+        <input type="text" th:field="*{landmark}" placeholder="Landmark (Optional)" id="landmark" />
+
+        <input type="text" th:field="*{mobileNumber}" placeholder="Mobile Number" id="mobileNumber" />
+        <div class="error" th:if="${#fields.hasErrors('mobileNumber')}" th:errors="*{mobileNumber}"></div>
+
+        <input type="text" th:field="*{optionalMobileNumber}" placeholder="Optional Mobile Number" id="optionalMobileNumber" />
+
+        <input type="number" th:field="*{pincode}" placeholder="Pincode" id="pincode" />
+        <div class="error" th:if="${#fields.hasErrors('pincode')}" th:errors="*{pincode}"></div>
+
+        <button type="submit">Save Address</button>
+    </form>
+
+    <!-- Saved Address List -->
+    <div class="address-list">
+        <div th:each="address : ${addresses}" class="address-card" style="position: relative;">
+
+            <!-- 3-dot menu -->
+            <div class="menu-container" style="position: absolute; top: 10px; right: 10px;">
+                <button class="menu-button" onclick="toggleMenu(this)">⋮</button>
+                <div class="menu-options" style="display: none; position: absolute; right: 0; background: white; border: 1px solid #ccc; z-index: 999;">
+                    <button type="button" onclick="editAddress(this)"
+                            th:data-id="${address.id}"
+                            th:data-name="${address.name}"
+                            th:data-locality="${address.locality}"
+                            th:data-addressLine="${address.addressLine}"
+                            th:data-city="${address.city}"
+                            th:data-state="${address.state}"
+                            th:data-landmark="${address.landmark}"
+                            th:data-mobile="${address.mobileNumber}"
+                            th:data-altmobile="${address.optionalMobileNumber}"
+                            th:data-pincode="${address.pincode}" style="width: 100%;">
+                        Edit
+                    </button>
+                    <button th:data-id="${address.id}" onclick="deleteAddress(this)">Delete</button>
+
+                </div>
+            </div>
+
+            <!-- Address Info -->
+            <p><strong th:text="${address.name}"></strong> - <strong th:text="${address.mobileNumber}"></strong></p>
+            <p th:text="${address.addressLine + ', ' + address.locality + ', ' + address.city + ', ' + address.landmark}"></p>
+            <p>
+                <span th:text="${address.state} + ' - ' + ${address.pincode}"></span><br />
+                <span th:if="${address.mobileNumber}" th:text="'Mobile: ' + ${address.mobileNumber}"></span>
+            </p>
+        </div>
+    </div>
+</div>

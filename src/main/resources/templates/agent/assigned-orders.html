@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+	th:replace="agent/base :: layout(~{::content})">
+<head>
+<title>Assigned Orders</title>
+
+</head>
+<body>
+	<div th:fragment="content">
+		<h1>Assigned Orders</h1>
+
+		<div th:if="${#lists.isEmpty(assignedOrders)}" class="no-orders">
+			<p>No orders have been assigned to you.</p>
+		</div>
+
+		<div th:if="${!#lists.isEmpty(assignedOrders)}">
+			<div class="order-list">
+				<div th:each="order : ${assignedOrders}" class="order-card">
+					<h2>
+						Order Number : <span th:text="${order.orderId}"></span>
+					</h2>
+					<p>
+						<strong>Customer:</strong> <span
+							th:text="${order.user.firstname} + ' ' + ${order.user.lastName}"></span>
+					</p>
+					<p>
+						<strong>Address:</strong> <span
+							th:text="${order.address.addressLine + ', ' + order.address.locality + ', ' + order.address.city +' ,  '+ order.address.pincode}"></span>
+					</p>
+					<p>
+						<strong>Mobile:</strong> <span
+							th:text="${order.address.mobileNumber}"></span>
+					</p>
+					<p>
+						<strong>Order Date:</strong> <span
+							th:text="${#dates.format(order.orderDate, 'dd MMM yyyy HH:mm')}"></span>
+					</p>
+					<p>
+						<strong>Payment Mode:</strong> <span
+							th:text="${order.paymentMode}"></span>
+					</p>
+					<p>
+						<strong>Total Amount:</strong> ₹<span
+							th:text="${order.totalAmount}"></span>
+					</p>
+
+					<p>
+						<strong>Status:</strong> <span th:text="${order.status}"
+							th:classappend="${order.status.equals('PENDING')} ? 'text-warning' : 'text-success'"></span>
+					</p>
+					<div style="margin: 10px 0;">
+						<a th:href="'tel:' + ${order.address.mobileNumber}"
+							class="btn-call" style="margin-right: 10px;">📞 Call</a> <a
+							th:href="'https://www.google.com/maps/search/?api=1&query=' + ${#strings.replace((order.address.addressLine + ', ' + order.address.locality + ', ' + order.address.city + ', ' + order.address.pincode), ' ', '+')}"
+							class="btn-map" target="_blank">📍 Open in Maps</a>
+					</div>
+
+					<div th:if="${order.status == 'SHIPPED'}">
+						<button class="btn-deliver" type="button"
+							th:onclick="'sendOtp(' + ${order.orderId} + ', \'DELIVER\')'">Mark as
+							Delivered</button>
+
+						<button th:onclick="showCancelOptions([[${order.orderId}]])"
+							class="btn-cancel">Cancel Order</button>
+
+						
+
+					</div>
+				</div>
+			</div>
+		</div>
+		<div id="otpBox"
+			style="display: none; background: #fff; padding: 20px; border-radius: 10px; width: 300px; box-shadow: 0 0 10px rgba(0, 0, 0, 0.2); position: fixed; top: 30%; left: 50%; transform: translateX(-50%); z-index: 999;">
+			<h3 id="option">Verify Delivery OTP</h3>
+			<input type="text" id="otpInput" placeholder="Enter OTP"
+				style="width: 100%; padding: 8px; margin-top: 10px;"> <input
+				type="hidden" id="otpOrderId" />
+			<div
+				style="margin-top: 15px; display: flex; justify-content: space-between;">
+				<button onclick="verifyOtp('DELIVERY')"
+					style="padding: 8px 12px; background: #2e63e7; color: white; border: none; border-radius: 5px;">Verify
+					OTP</button>
+				<button onclick="cancelOtp('DELIVER')"
+					style="padding: 8px 12px; background: #aaa; color: white; border: none; border-radius: 5px;">Cancel</button>
+			</div>
+		</div>
+		
+		
+		<div id="cancel-options"
+							class="cancel-options" style="display: none;">
+							<label for="reason">Select Cancel Reason:</label> <select
+								id="cancel-reason">
+								<option value="" disabled selected>Choose reason</option>
+								<option value="Customer not available">Customer not
+									available</option>
+								<option value="Product Damage">Product Damage</option>
+								<option value="Wrong address">Wrong address</option>
+								<option value="Other">Other</option>
+							</select>
+									<input type="hidden" id="order-id-cancel">
+							<button onclick="cancelsendOtp()">Send
+								OTP</button>
+							<button onclick="cancelOtp('CANCEL')">Cancel
+								</button>
+
+							<div id="otp-section"
+								style="display: none; margin-top: 10px;">
+								<input type="text" id="otp-input-cancel"
+									placeholder="Enter OTP">
+								<button onclick="confirmCancelOrder()">Confirm
+									Cancel</button>
+							</div>
+						</div>
+
+	</div>
+</body>
+</html>

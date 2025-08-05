@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Your Wishlist</title>
+
+</head>
+<body>
+    <div class="wishlist-container" th:fragment="content">
+        <h2>Your Wishlist</h2>
+        <div th:if="${wishlistItems.size() == 0}" class="no-notification">
+            <p>Your Wishlist is empty</p>
+        </div>
+        
+        <div th:each="item : ${wishlistItems}">
+            <div class="wishlist-card">
+                <a th:href="@{/product/{id}(id=${item.product.id})}" class="wishlist-left">
+                    <img th:src="${item.product.imageUrl}" alt="Product Image">
+                    <div class="product-info">
+                        <div class="product-name" th:text="${item.product.name}">Product Name</div>
+                        <div class="product-price">₹<span th:text="${item.product.price}">0</span></div>
+                    </div>
+                </a>
+                <button class="delete-btn" th:onclick="'deleteWishlistItem(' + ${item.product.id} + ')'">🗑️</button>
+            </div>
+        </div>
+    </div>
+
+ 
+</body>
+</html>

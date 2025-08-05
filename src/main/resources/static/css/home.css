@@ -1,0 +1,263 @@
+/* Reset */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: Arial, sans-serif;
+    background-color: #f1f3f6;
+}
+
+.navbar {
+	top:0;
+	height:70px;
+    background-color: #2874f0;
+    color: white;
+    padding: 10px 0;
+    position: sticky;
+    z-index: 100;
+}
+
+.suggestion-box {
+    position: absolute;
+    top: 100%; /* show below input */
+    left: 1%;
+    width: 98%;
+    max-height: 200px;
+    overflow-y: auto;
+    background-color: white;
+    border: 1px solid #ccc;
+    z-index: 10; 
+    color: black;
+}
+.navbar .container {
+    display: flex;
+    align-items: center;
+    gap:30px;
+    padding: 0 20px;
+}
+
+.logo a {
+    color: white;
+    font-size: 24px;
+    font-weight: bold;
+    text-decoration: none;
+}
+
+.search-bar {
+	
+	max-width:60%;
+	background-color: #87CEFA;
+	border-radius:10px;
+    flex-grow: 1;
+    margin: 0 20px;
+    display: flex;
+    flex-direction: column;
+}
+
+.search-input-content
+{
+	display: flex;
+	position: relative;
+}
+
+.search-icon
+{
+	margin-left:20px;
+	width: 30px;
+	height: 40px;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+}
+.search-bar input {
+	background:transparent;
+	height:40px;
+    flex-grow: 1;
+    padding: 8px;
+    border: none;
+    outline: none;
+
+}
+
+.search-bar input::placeholder
+{
+	color: white;
+}
+.nav-links a {
+	display:flex;
+	gap:10px;
+    color: white;
+    text-decoration: none;
+
+}
+
+
+
+.category-nav {
+    background-color: white;
+    padding: 10px 20px;
+}
+
+.category-nav ul {
+    list-style: none;
+    display: flex;
+    gap: 20px;
+}
+
+.category-nav a {
+    color: #212121;
+    text-decoration: none;
+    font-weight: bold;
+}
+
+.content {
+    padding: 20px;
+}
+
+.footer {
+    text-align: center;
+    padding: 20px;
+    background-color: #fff;
+    margin-top: 40px;
+    font-size: 14px;
+    color: #555;
+}
+
+
+
+.suggestion-item {
+	display:flex;
+	gap:20px;
+    padding: 8px;
+    cursor: pointer;
+}
+
+.suggestion-item:hover {
+    background-color: #f0f0f0;
+}
+
+.nav-popup {
+	color: #000000; /* black text */
+	background-color: #ffffff; /* full white background */
+	top: 50px;
+	right: 17%;
+	position: absolute;
+	width: 150px;
+	padding: 10px;
+	display: none;
+	flex-direction: column;
+	gap: 10px;
+	border-radius: 10px;
+	
+	/* Optional: Add box shadow for contrast */
+	box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+}
+
+.nav-animation
+{
+	
+	background-color: #68ceff;
+	border-radius: 5px;
+}
+
+
+.nav-user
+{
+	padding: 10px;
+}
+.nav-popup a
+{
+	text-decoration: none;
+	color: black;
+	height: 30px;
+	display: flex;
+	align-items: center;
+	padding: 5px;
+	border-radius: 3px;
+}
+
+.nav-popup a:hover {
+	background-color: #dbdbdb;
+}
+
+
+.notification-icon {
+    position: relative;
+    cursor: pointer;
+    font-size: 24px;
+    color: white;
+    margin-right: 15px;
+}
+
+
+
+.notification-badge {
+    position: absolute;
+    top: -8px;
+    right: -6px;
+    background-color: red;
+    color: white;
+    border-radius: 50%;
+    font-size: 12px;
+    padding: 2px 6px;
+}
+
+ 
+  .notification-toast {
+    position: fixed;
+    top: 50px;
+    right: 40%;
+    background-color: #4CAF50; /* Green for success */
+    color: white;
+    padding: 12px 20px;
+    border-radius: 5px;
+    z-index: 1000;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.3);
+    font-weight: bold;
+    animation: fadein 0.5s;
+  }
+ 
+  .notification-toast-err {
+    position: fixed;
+    top: 50px;
+    right: 40%;
+    background-color: #ff8484; /* Green for success */
+    color: white;
+    padding: 12px 20px;
+    border-radius: 5px;
+    z-index: 1000;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.3);
+    font-weight: bold;
+    animation: fadein 0.5s;
+  }
+  
+  
+  @keyframes fadein {
+    from { opacity: 0; top: 20px; }
+    to { opacity: 1; top: 50px; }
+  }
+  
+  
+.alert {
+	position:absolute;
+    top:3%;
+    left:45%;
+    padding: 15px;
+    border-radius: 5px;
+    font-weight: bold;
+    display: none;
+    z-index: 10001;
+}
+
+.alert-success {
+    background-color: #d1e7dd;
+    color: #0f5132;
+}
+
+.alert-danger {
+    background-color: #f8d7da;
+    color: #842029;
+}

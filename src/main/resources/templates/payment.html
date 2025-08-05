@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+	th:replace="home::layout(~{::payment-page})">
+<head>
+<meta charset="UTF-8">
+<title>Payment</title>
+<link rel="stylesheet" href="/css/payment.css" />
+</head>
+<body>
+	<div th:fragment="payment-page" class="payment-container">
+
+		<!-- Left Section: Payment Options + Dynamic Form -->
+		<div class="payment-left">
+			<div class="payment-options">
+				<h2>Select Payment Method</h2>
+
+				<div class="payment-option" onclick="selectPayment('razorpay')"
+					id="option-razorpay">
+					<i class="fas fa-wallet"></i> <span>Razorpay</span>
+				</div>
+				<div class="payment-option" onclick="selectPayment('cod')"
+					id="option-cod">
+					<i class="fas fa-money-bill-wave"></i> <span>Cash on
+						Delivery</span>
+				</div>
+
+			</div>
+
+			<!-- Dynamic Payment Forms -->
+			<form method="post" th:action="@{/confirm-payment}"
+				class="payment-form">
+
+				<input type="hidden" name="productId" th:value="${product.id}" /> <input
+					type="hidden" name="addressId" th:value="${addressId}" /> <input
+					type="hidden" name="totalAmount"
+					th:value="${product.discountedPrice + 18}" /> <input type="hidden"
+					id="paymentMode" name="paymentMode" value="UPI" />
+
+
+				<div id="form-cod" class="hidden">
+					<p>Pay when the product is delivered to your doorstep.</p>
+					<button type="button" class="pay-button"
+						th:data-amount="${product.discountedPrice + 18 + deliveryFee}"
+						th:data-product-id="${product.id}"
+						th:data-address-id="${addressId}" th:data-name="${product.name}"
+						th:data-delivery-fee="${deliveryFee}"
+						onclick="payWithCashOnDelivery(this)">Place Order</button>
+				</div>
+				<div id="form-razorpay" class="hidden">
+					<button type="button" class="pay-button"
+						th:data-amount="${product.discountedPrice + 18 + deliveryFee}"
+						th:data-product-id="${product.id}"
+						th:data-address-id="${addressId}" th:data-name="${product.name}"
+						th:data-delivery-fee="${deliveryFee}"
+						onclick="payWithRazorpay(this)">
+						Pay ₹<span th:text="${product.discountedPrice + 18}"></span> with
+						Razorpay
+					</button>
+				</div>
+
+			</form>
+		</div>
+
+		<!-- Right Section: Price Details -->
+		<div class="payment-right">
+			<h2>Price Details</h2>
+			<p>
+				Price (1 item): ₹<span th:text="${product.price}">0</span>
+			</p>
+			<p>Platform Fee: ₹9</p>
+			<p>Protect Promise Fee: ₹9</p>
+			<p th:text="${'Delivery Fee: ' + deliveryFee}"></p>
+			<hr>
+			<p>
+				<strong>Total Amount: ₹<span
+					th:text="${product.discountedPrice + 18 + deliveryFee}">0</span></strong>
+			</p>
+			<p style="color: green;">10% Instant Discount Available</p>
+		</div>
+	<div id="payment-popup" class="popup hidden">
+		<div class="popup-icon" id="popup-icon"></div>
+		<p id="popup-message"></p>
+	</div>
+	</div>
+
+
+
+
+</body>
+
+</html>

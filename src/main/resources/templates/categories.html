@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="home::layout(~{::category-content})">
+<head>
+    <title>Flipcart - Home</title>
+    <link rel="stylesheet" href="/css/home.css" />
+</head>
+<body>
+    
+
+    <!-- Main Content -->
+    <div class="content" th:each="category : ${categories}" th:fragment="category-content">
+    <div class="cat-name">
+        <h2 th:text="${category.name}"></h2>
+        <p th:text="${category.description}"></p>
+	</div>
+        <div class="product-row">
+            <div class="product-card" th:each="product : ${category.products}">
+            <a  th:href="@{'/product/' + ${product.id}}">
+                <img th:src="@{${product.imageUrl}}" alt="Image" />
+                </a>
+                <h4 th:text="${product.name}"></h4>
+                <p th:text="${product.brand}"></p>
+                <div class="price">
+                    <span class="discounted" th:text="'₹' + ${product.discountedPrice}"></span>
+                    <span class="original" th:text="'₹' + ${product.price}"></span>
+                    <span class="discount" th:text="'(' + ${product.discount} + '% OFF)'"></span>
+                </div>
+                <div class="rating">⭐ <span th:text="${product.rating}"></span></div>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

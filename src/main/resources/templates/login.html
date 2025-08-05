@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="home::layout(~{::login-content})">
+<head>
+    <meta charset="UTF-8">
+    <title>Flipkart | Login</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+</head>
+<body>
+
+<div class="login-container" th:fragment="login-content">
+    <!-- Left Panel -->
+    <div class="left-panel">
+        <h1>Welcome Back!</h1>
+        <p>Login with your email to continue</p>
+        <img src="https://img.icons8.com/color/96/000000/login-rounded-right.png" alt="login">
+    </div>
+
+    <!-- Right Panel -->
+    <div class="right-panel">
+        <form th:action="@{/loginuser}" method="post">
+            <label for="email">Enter Email</label>
+            <input type="email" id="email" name="email" maxlength="30"
+                   th:value="${otpSent} ? ${email} : ''" required>
+
+            <!-- Show error if email doesn't exist -->
+            <p th:if="${emailError}" th:text="${emailError}" style="color: red; margin-top: 5px;"></p>
+
+            <div th:if="${otpSent}">
+                <label for="otp">Enter OTP</label><br>
+                <input type="text" id="otp" name="otp" maxlength="6" required>
+                <p th:if="${error}" th:text="${error}" style="color: red; margin-top: 5px;"></p>
+            </div>
+
+            <p class="terms">By continuing, you agree to Flipkart’s
+                <a href="#">Terms of Use</a> and
+                <a href="#">Privacy Policy</a>.
+            </p>
+
+            <button type="submit" class="continue-btn"
+                    th:text="${otpSent} ? 'Login' : 'Send OTP'">Send OTP</button>
+        </form>
+
+        <div class="signup-link">
+            <a th:href="@{/signup}">New User? Sign up</a>
+        </div>
+    </div>
+</div>
+
+</body>
+</html>

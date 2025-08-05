@@ -1,0 +1,133 @@
+.checkout-container {
+    display: flex;
+    justify-content: space-between;
+    padding: 20px;
+}
+
+.checkout-left, .checkout-right {
+    width: 58%;
+    padding: 20px;
+    border: 1px solid #ddd;
+    border-radius: 8px;
+    background-color: #fff;
+}
+
+.checkout-left, h2
+{
+	margin-bottom: 10px;
+}
+
+.address-card {
+    border: 1px solid #ccc;
+    margin-bottom: 10px;
+    padding: 10px;
+    border-radius: 6px;
+}
+
+.deliver-button {
+    margin-top: 15px;
+    background-color: #ff6600;
+    color: #fff;
+    padding: 10px 20px;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+}
+
+.address-list
+{
+	display: flex;
+	flex-direction: column;
+	gap:10px;
+}
+.checkout-right
+{
+   width: 35%;
+    padding: 20px;
+    border: 1px solid #ddd;
+    border-radius: 8px;
+    background-color: #fff;
+    display: flex;flex-direction: column;
+    gap:20px;
+}
+
+
+			#addAddressBtn{
+			margin-top:10px;
+            width:100%;
+            color: blue;
+            padding: 8px 16px;
+            background:#f9f9f9;
+            border-radius: 5px;
+            cursor: pointer;
+            margin-bottom: 20px;
+            text-align: left;
+            border: none;
+        }
+
+        button#addAddressBtn:hover {
+            
+        }
+
+        #addressForm {
+            display: none;
+            margin-bottom: 30px;
+            background: #f9f9f9;
+            padding: 20px;
+            border-radius: 10px;
+            border: 1px solid #ddd;
+        }
+
+        #addressForm input {
+            width: 100%;
+            padding: 10px;
+            margin: 10px 0;
+            border-radius: 5px;
+            border: 1px solid #ccc;
+        }
+
+        #addressForm button {
+            background-color: #28a745;
+            color: white;
+            padding: 10px 18px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+
+        #addressForm button:hover {
+            background-color: #218838;
+        }
+
+        .address-list .address-card {
+            background-color: #fff;
+            border: 1px solid #ddd;
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.05);
+        }
+
+        .address-card h4 {
+            margin: 0;
+            font-size: 18px;
+            color: #333;
+        }
+
+        .address-card p {
+            margin: 5px 0;
+            font-size: 14px;
+            color: #555;
+        }
+        
+        .error {
+            color: red;
+            font-size: 13px;
+            margin-bottom: 10px;
+        }
+        
+        input::-webkit-outer-spin-button,
+input::-webkit-inner-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+}

@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+	th:replace="home::layout(~{::signup-additional})">
+<head>
+<meta charset="UTF-8">
+<title>Flipkart | Complete Signup</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+</head>
+<body>
+
+	<div class="signup-container" th:fragment="signup-additional">
+		<!-- Left Panel -->
+		<div class="left-panel">
+			<h1>Welcome!</h1>
+			<p>Let’s finish setting up your account</p>
+			<img
+				src="https://img.icons8.com/color/96/000000/checked-user-male.png"
+				alt="User">
+		</div>
+
+		<!-- Right Panel -->
+		<div class="right-panel">
+			<form th:action="@{/complete-signup}" th:object="${user}"
+				method="post">
+				<input type="hidden" th:field="*{emailAdress}" /> <label
+					for="firstname">First Name</label> <input type="text"
+					id="firstname" th:field="*{firstname}"> <span
+					th:if="${#fields.hasErrors('firstname')}" th:errors="*{firstname}"></span>
+
+				<label for="lastName">Last Name</label> <input type="text"
+					id="lastName" th:field="*{lastName}"> <span
+					th:if="${#fields.hasErrors('lastName')}" th:errors="*{lastName}"></span>
+
+				<label>Gender</label>
+				<div class="gender-options">
+					<label><input type="radio" th:field="*{gender}"
+						value="Male" required> Male</label> <label><input
+						type="radio" th:field="*{gender}" value="Female"> Female</label> <label><input
+						type="radio" th:field="*{gender}" value="Other"> Other</label>
+				</div>
+
+				<label for="mobileNumber">Mobile Number</label> <input type="text"
+					id="mobileNumber" th:field="*{mobileNumber}"> <span
+					th:if="${#fields.hasErrors('mobileNumber')}"
+					th:errors="*{mobileNumber}"></span>
+
+				<button type="submit" class="continue-btn" >Complete Signup</button>
+			</form>
+
+
+			<div class="login-link">
+				<a th:href="@{/login}">Already have an account? Log in</a>
+			</div>
+		</div>
+	</div>
+
+</body>
+</html>

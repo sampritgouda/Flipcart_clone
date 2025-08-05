@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" th:replace="home::layout(~{::product-content})">
+<head>
+	<meta charset="UTF-8" />
+	<title>Document</title>
+</head>
+<body>
+<div th:fragment="product-content">
+
+
+<form method="get" action="/products" class="category-form">
+    <label for="category">Filter by Category:</label>
+    <select name="categoryId" id="category" onchange="this.form.submit()">
+        <option value="" th:selected="${selectedCategoryId == null}">All</option>
+        <option th:each="category : ${categories}" 
+                th:value="${category.id}" 
+                th:text="${category.name}"
+                th:selected="${category.id == selectedCategoryId}">
+        </option>
+    </select>
+</form>
+<div class="product-grid" th:if="${#lists.isEmpty(products)}">
+    <p>No products found.</p>
+</div>
+
+<div class="product-grid" th:if="${!#lists.isEmpty(products)}">
+    <div class="product-card" th:each="product : ${products}">
+        <a th:href="@{'/product/' + ${product.id}}">
+            <img th:src="${product.imageUrl}" alt="Product Image" />
+        </a>
+        <div class="product-details">
+            <h5 th:text="${product.name}">Product Name</h5>
+            <p><span th:text="${product.brand}">Brand</span></p>
+            <p><strong>Price:</strong> ₹<span th:text="${product.price}">0.00</span></p>
+        </div>
+    </div>
+</div>
+
+</div>
+</body>
+</html>

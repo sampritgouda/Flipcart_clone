@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="home::layout(~{::order-content})">
+<head>
+    <meta charset="UTF-8">
+    <title>Order Details</title>
+    
+</head>
+<body>
+
+<div class="order-container" th:fragment="order-content">
+    <!-- Left Section: Order Items -->
+    <div class="left-section">
+        
+        
+        
+
+        <div th:each="item : ${order.items}" class="product-card">
+            
+
+            <div class="product-details">
+                <span th:text="${item.variant.product.name}" class="p-name">Product Name</span>
+                <p>Qty: <span th:text="${item.quantity}"></span></p>
+                <p class="ram-color">
+                    <span th:if="${#strings.endsWith(item.variant.size, 'GB')}">
+                        RAM: <span th:text="${item.variant.size}"></span>
+                    </span>
+                    <span th:unless="${#strings.endsWith(item.variant.size, 'GB')}">
+                        Size: <span th:text="${item.variant.size}"></span>
+                    </span>
+                    <p>Color: <span th:text="${item.variant.color}"></span></p>
+                </p>
+                
+                <p class="price">₹<span th:text="${item.price}"></span></p>
+            </div>
+           <a th:href="@{'/product/' +${item.variant.product.id}}">
+            <img th:src="${item.variant.product.imageUrl}" alt="Product Image"/>
+            </a>
+        </div>
+        <p>
+            <span class="status"
+                  th:text="'Your order has been ' + ${order.status.toLowerCase()}"
+                  th:classappend="${order.status == 'CANCELLED'} ? 'red' : 'green'">
+            </span>
+        </p>
+ <div class="flipkart-tracker" th:attr="data-status=${order.status}">
+    <!-- Confirmed -->
+    <div th:unless="${order.status == 'CANCELLED'}" class="tracker-step" th:classappend="${order.status == 'PLACED' or order.status == 'PROCESSING' or order.status == 'SHIPPED' or order.status == 'DELIVERED'} ? 'active'">
+        <div class="circle-icon">✔</div>
+        <div class="step-details" >
+            <div class="step-title">Order Confirmed</div>
+            <div class="step-time" th:text="${#dates.format(order.orderDate, 'dd MMM')}"></div>
+        </div>
+    </div>
+
+    <!-- Shipped -->
+    <div  th:unless="${order.status == 'CANCELLED'}" class="tracker-step" th:classappend="${order.status == 'PROCESSING' or order.status == 'SHIPPED' or order.status == 'DELIVERED'} ? 'active'">
+        <div class="circle-icon">✔</div>
+        <div class="step-details">
+            <div class="step-title">Processing</div>
+           
+        </div>
+    </div>
+    
+    <div  th:unless="${order.status == 'CANCELLED'}" class="tracker-step" th:classappend="${order.status == 'SHIPPED' or order.status == 'DELIVERED'} ? 'active'">
+        <div class="circle-icon">✔</div>
+        <div class="step-details">
+            <div class="step-title">Shipped</div>
+           
+        </div>
+    </div>
+
+    <!-- Delivered -->
+    <div  th:unless="${order.status == 'CANCELLED'}" class="tracker-step" th:classappend="${order.status == 'DELIVERED'} ? 'active'">
+        <div class="circle-icon">✔</div>
+        <div class="step-details">
+            <div class="step-title">Delivered</div>
+           <div class="step-time" th:if="${order.deliveryDate != null}" th:text="${' on ' + #dates.format(order.deliveryDate, 'dd MMM')}"></div>
+        </div>
+    </div>
+    
+
+</div>
+
+
+    <button  onclick="cancelOrder(this)" th:data-id="${order.orderId}" th:if="${order.status == 'PLACED' || order.status == 'PROCESSING'}" class="btn-cancel">Cancel Order</button>
+    <button style="background-color: green" onclick="changeAddress()"  th:if="${order.status == 'PLACED' || order.status == 'PROCESSING'}" class="btn-cancel">Change Address</button>
+	
+	
+	<div th:if="${order.status == 'SHIPPED'}" class="agent-info">
+	<p th:text="${'Delivery agent name : ' + order.deliveryAgent.firstname+' '+ order.deliveryAgent.lastName }"></p>
+	<p th:text="${'Mobile Number : ' + order.deliveryAgent.mobileNumber}"></p>
+	</div>
+        
+    </div>
+
+    <!-- Right Section: Price & Address -->
+    <div class="right-section">
+        <h4>Delivery Details</h4>
+         <div class="address-box">  <i class="fas fa-home"></i><p th:text="${address.addressLine} + ', ' +${address.city}  +' ' +${address.pincode}"></p></div>
+       <div class="address-box"> <i class="fas fa-user"></i><p th:text="${address.name} +' ' + ${address.mobileNumber}"></p></div>
+
+        <h3>Payment</h3>
+        <p>Payment Mode: <strong th:text="${order.paymentMode}"></strong></p>
+
+        <h3>Price Details</h3>
+        <table class="price-table" width="100%">
+            
+            <tr>
+                <td class="label">Total Amount</td>
+                <td class="value">₹<span th:text="${order.totalAmount}"></span></td>
+            </tr>
+            <tr>
+                <td class="label">Status</td>
+                <td class="value" th:text="${order.status}"></td>
+            </tr>
+            <tr>
+                <td class="label">Order Date</td>
+                <td class="value" th:text="${#dates.format(order.orderDate, 'dd MMM yyyy HH:mm')}"></td>
+            </tr>
+           
+            <tr th:if="${order.deliveryDate != null}">
+                <td class="label">Delivery Date</td>
+                <td class="value" th:text="${#dates.format(order.deliveryDate, 'dd MMM yyyy HH:mm')}"></td>
+            </tr>
+           
+        </table>
+    </div>
+   <div class="address-popup" id="change-address-popup">
+    <h2>Select Delivery Address</h2>
+    <form id="changeAddressForm">
+        <div th:each="addr : ${alladdress}" class="address-card">
+            <input type="radio" name="addressId" th:value="${addr.id}" required/>
+            <div class="address-list">
+                <p><strong th:text="${addr.name + ' - ' + addr.mobileNumber}">Name</strong></p>
+                <p th:text="${addr.addressLine + ', ' + addr.city}"></p>
+                <p><span th:text="${addr.state}"></span> - <span th:text="${addr.pincode}"></span></p>
+            </div>
+        </div>
+        <input type="hidden" name="orderId" th:value="${order.orderId}">
+        <button type="submit" class="deliver-button">Deliver Here</button>
+    </form>
+</div>
+
+</div>
+
+</body>
+</html>

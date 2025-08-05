@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="admin/base::layout(~{::user-content})">
+<head>
+  <title>All Users</title>
+  <meta charset="UTF-8">
+</head>
+<body>
+
+<div class="main-content" th:fragment="user-content">
+
+
+
+  <div class="topbar">
+    <h1>All Registered Users</h1>
+  </div>
+
+  <div class="controls" style="margin-bottom: 20px;">
+    <!-- Add User Button -->
+
+    <!-- Search Form -->
+    <input type="text" id="userSearchInput" onkeyup="searchUsers()" placeholder="Search by name or email" class="form-control" style="width: 250px; display: inline;">
+
+
+    <!-- Sort Dropdown -->
+    <form method="get" action="/admin/users/sort" style="display: inline; margin-left: 20px;">
+      <select name="role" onchange="this.form.submit()" class="btn btn-sm btn-outline-secondary">
+        <option value="">Sort By Role</option>
+        <option value="ADMIN">Admin</option>
+        <option value="USER">User</option>
+      </select>
+    </form>
+    <a href="/admin/user/add" class="btn btn-success">Add User</a>
+  </div>
+
+  <div class="table-container">
+    
+
+    <table class="users-table">
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>Full Name</th>
+          <th>Email</th>
+          <th>Mobile</th>
+          <th>Role</th>
+          <th>Status</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr th:each="user, iterStat : ${usersList}">
+          <td th:text="${iterStat.index + 1}">1</td>
+          <td th:text="${user.firstname + ' ' + user.lastName}">John Doe</td>
+          <td th:text="${user.emailAdress}">john@example.com</td>
+          <td th:text="${user.mobileNumber}">9999999999</td>
+          <td th:text="${user.role}">USER</td>
+          <td>
+            <span th:if="${user.enabled}" style="color: green;">Active</span>
+            <span th:unless="${user.enabled}" style="color: red;">Disabled</span>
+          </td>
+          <td>
+            <!-- Edit Button -->
+            <a th:href="@{'/admin/user/edit/' + ${user.id}}" class="btn btn-sm btn-primary">Edit</a>
+
+            <!-- Enable/Disable Toggle -->
+            <form th:action="@{'/admin/user/toggle/' + ${user.id}}" method="post" style="display:inline;">
+              <button type="submit"
+                      th:text="${user.enabled} ? 'Disable' : 'Enable'"
+                      th:classappend="${user.enabled} ? 'btn-danger' : 'btn-success'"
+                      class="btn btn-sm">
+              </button>
+            </form>
+
+            <!-- Delete Button -->
+           <button class="btn btn-danger btn-sm" th:data-user-id="${user.id}" onclick="deleteUser(this)">Delete</button>
+
+
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+</body>
+</html>

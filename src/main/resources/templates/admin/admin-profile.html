@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>My Profile</title>
+</head>
+<body th:replace="admin/base::layout(~{::profile})">
+    <div th:fragment="profile" class="profile-main">
+        <div class="profile-wrapper">
+            <div class="sidebar-in">
+           		<div class="profile-img-container">
+           			<img th:src="@{/images/profile-img.jpg}" class="profile-img" >
+           			
+           			<div class="greeting">
+           				<p>Hello,</p>
+           				<h4 th:text="${session.user.firstname} + ' ' + ${session.user.lastName}"></h4>
+           			</div>
+           		</div>
+                
+                
+                <div class="setting"> <i class="fas fa-user"></i>ACCCOUNT SETTINGS</div>
+                <a th:href="@{/admin/profile/personal}" style="font-size: 15px;font-weight: lighter;">profile Information</a>
+                <a th:href="@{/admin/profile/address}" style="font-size: 15px;font-weight: lighter;">Manage Address</a>
+                <hr>
+            
+          
+           
+            
+           
+                <a th:href="@{/logout}">Logout</a>
+            </div>
+            
+
+            <div class="content" th:replace="${section} :: content">
+                <!-- Fragment injected from controller -->
+            </div>
+        </div>
+    </div>
+</body>
+</html>

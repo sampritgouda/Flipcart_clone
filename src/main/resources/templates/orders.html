@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+<meta charset="UTF-8">
+<title>My Orders</title>
+
+</head>
+<body>
+	<div class="orders-section" th:fragment="content">
+		<h2 class="order-head">My Orders</h2>
+
+		<div th:if="${orders.size() == 0}">
+			<p>You have no orders yet.</p>
+		</div>
+
+		<a th:href="@{/order_details(orderId=${order.orderId})}" class="order-card" th:each="order : ${orders}">
+
+			<!-- Order Items -->
+			<div class="order-items" th:each="item : ${order.items}">
+				<div class="product-item">
+					<img th:src="${item.variant.product.imageUrl}" alt="Product Image" />
+					<div class="product-info">
+						<p>
+							<b th:text="${item.variant.product.name}"></b>
+						</p>
+
+						<p>
+							<span
+								th:text="${#strings.endsWith(item.variant.size.toUpperCase(), 'GB') ? 'Ram' : 'Size'} + ': ' + ${item.variant.size}"></span>
+							<span th:text="'color : ' +${item.variant.color}"></span>
+						</p>
+
+						<p>
+							Quantity: <span th:text="${item.quantity}"></span>
+						</p>
+
+					</div>
+				</div>
+			</div>
+			<span th:text="${order.totalAmount}"></span>
+			<div class="order-details">
+
+
+				<span class="status"
+					th:text="'Your order has been ' + ${order.status.toLowerCase()}"
+					th:classappend="${order.status.equalsIgnoreCase('cancelled')} ? 'text-red' : 'text-green'">
+				</span>
+
+				
+			</div>
+
+
+		</a>
+	</div>
+</body>
+</html>

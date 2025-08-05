@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="home::layout(~{::check-out})">
+<head>
+    <meta charset="UTF-8">
+    <title>Checkout</title>
+    
+</head>
+<body>
+<div class="checkout-container" th:fragment="check-out">
+    <div class="checkout-left">
+        <h2>Select Delivery Address</h2>
+        <form  action="/place-order">
+            <div th:each="addr : ${addresses}" class="address-card">
+                <input type="radio" name="addressId" th:value="${addr.id}" required/>
+                <div class="address-list">
+                    <p><strong th:text="${addr.name +' -  ' + addr.mobileNumber}">Name</strong></p>
+                    <p th:text="${addr.addressLine +',  ' + addr.city}"></p>
+                    
+                    <p><span th:text="${addr.state}"></span>-<span th:text="${addr.pincode}"></span></p>
+                </div>
+            </div>
+            <input type="hidden" name="productId" th:value="${variant.variantId}"/>
+            <button type="submit" class="deliver-button">Deliver Here</button>
+        </form>
+         <button id="addAddressBtn" onclick="toggleAddressForm()"><STRONG style="font-size: 18px;">+  </STRONG>  ADD A NEW ADDRESS</button>
+
+        <!-- Add Address Form -->
+        <form id="addressForm" th:action="@{/add/place-order}" th:object="${address}" method="post"  th:style="${showAddressForm} ? 'display:block' : 'display:none'">
+           
+            <input type="hidden" name="productId" th:value="${variant.variantId}"/>
+            <input type="text" th:field="*{name}" placeholder="FullName" />
+            <div class="error" th:if="${#fields.hasErrors('name')}" th:errors="*{name}"></div>
+
+            <input type="text" th:field="*{locality}" placeholder="Locality" />
+            <div class="error" th:if="${#fields.hasErrors('locality')}" th:errors="*{locality}"></div>
+
+            <input type="text" th:field="*{addressLine}" placeholder="Address Line" minlength="10" maxlength="40" />
+            <div class="error" th:if="${#fields.hasErrors('addressLine')}" th:errors="*{addressLine}"></div>
+          
+            <input type="text" th:field="*{city}" placeholder="City" />
+            <div class="error" th:if="${#fields.hasErrors('city')}" th:errors="*{city}"></div>
+
+            <input type="text" th:field="*{state}" placeholder="State" />
+            <div class="error" th:if="${#fields.hasErrors('state')}" th:errors="*{state}"></div>
+            
+            <input type="text" th:field="*{landmark}" placeholder="Landmark (Optional)" />
+            
+            <input type="text" th:field="*{mobileNumber}" placeholder="Mobile Number" />
+            <div class="error" th:if="${#fields.hasErrors('mobileNumber')}" th:errors="*{mobileNumber}"></div>
+            
+            <input type="text" th:field="*{optionalMobileNumber}" placeholder="Optional Mobile Number" />
+            
+            <input type="number" th:field="*{pincode}" placeholder="Pincode" />
+            <div class="error" th:if="${#fields.hasErrors('pincode')}" th:errors="*{pincode}"></div>
+
+            <button type="submit">Save And Proceed</button>
+        </form>
+    </div>
+
+    <div class="checkout-right">
+        <h2>Price Details</h2>
+        <p>Price: ₹<span th:text="${variant.variantPrice}">0</span></p>
+        <p>Discounted Price: ₹<span th:text="${variant.discountedPrice}">0</span></p>
+        <p>Platform Fee: ₹9</p>
+        <p>Protect Promise Fee: ₹9</p>
+        <hr>
+        <p><strong>Total: ₹<span th:text="${variant.discountedPrice + 18}">0</span></strong></p>
+        <p style="color: green;">Your Savings: ₹<span th:text="${variant.variantPrice - variant.discountedPrice +18}">0</span></p>
+    </div>
+</div>
+</body>
+</html>

@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+	th:replace="agent/base :: layout(~{::content})">
+<head>
+<title>Agent Dashboard</title>
+
+</head>
+<body>
+	<div th:fragment="content">
+		<div class="dashboard-container">
+
+			<div class="header">
+				<div class="greeting">
+					👋 Welcome back, <span th:text="${session.user.firstname}">Agent</span>!
+				</div>
+				<div class="datetime">
+					<span id="datetime"></span>
+				</div>
+			</div>
+
+			<div class="status-toggle">
+				<label for="statusSwitch">Status:</label> <select id="statusSwitch">
+					<option value="online" th:selected="${session.user.isAvailable}">🟢
+						Online</option>
+					<option value="offline" th:selected="${!session.user.isAvailable}">🔴
+						Offline</option>
+				</select>
+			</div>
+			<div class="card-container">
+				<div class="card">
+					<h2>Deliveries Today</h2>
+					<p th:text="${todayOrders} + ' Orders'">5 Orders</p>
+				</div>
+				<div class="card">
+					<h2>⌛ Pending Deliveries</h2>
+					<p th:text="${pendingOrders} + ' Orders'">2 Orders</p>
+				</div>
+				<div class="card">
+					<h2>✅ Delivered Orders</h2>
+					<p th:text="${deliveredOrders} + ' Orders'">3 Orders</p>
+				</div>
+				<div class="card">
+					<h2>✅ Today Earnings</h2>
+					<p th:text="${todayEarnings} + ' Orders'">3 Orders</p>
+				</div>
+				<div class="card">
+					<h2>✅ Total Earnings</h2>
+					<p th:text="${totalEarnings} + ' Orders'">3 Orders</p>
+				</div>
+			</div>
+
+		</div>
+
+
+	</div>
+</body>
+</html>

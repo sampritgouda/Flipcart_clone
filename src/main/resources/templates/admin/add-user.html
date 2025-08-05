@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="admin/base::layout(~{::user-content})">
+<head>
+  <meta charset="UTF-8">
+  <title>Add User</title>
+</head>
+<body>
+
+<div class="main-content" th:fragment="user-content">
+
+  <div class="topbar">
+    <h2>Add New User</h2>
+  </div>
+
+  <div class="form-container">
+    <form th:object="${user}"  id="addUserForm">
+      
+      <div>
+        <label>First Name</label>
+        <input type="text" th:field="*{firstname}" required placeholder="Enter first name">
+      </div>
+
+      <div>
+        <label>Last Name</label>
+        <input type="text" th:field="*{lastName}" required placeholder="Enter last name">
+      </div>
+
+      <div>
+        <label>Email</label>
+        <input type="email" th:field="*{emailAdress}" required placeholder="Enter email">
+      </div>
+
+      <div>
+        <label>Mobile Number</label>
+        <input type="text" th:field="*{mobileNumber}" required placeholder="Enter mobile number">
+      </div>
+
+      <div>
+        <label>Gender</label>
+        <select th:field="*{gender}" required>
+          <option value="">--Select--</option>
+          <option value="Male">Male</option>
+          <option value="Female">Female</option>
+          <option value="Other">Other</option>
+        </select>
+      </div>
+  
+
+      <div>
+        <label>Role</label>
+        <select th:field="*{role}" required>
+          <option value="ROLE_USER">ROLE_USER</option>
+          <option value="ROLE_ADMIN">ROLE_ADMIN</option>
+          <option value="ROLE_AGENT">ROLE_AGENT</option>
+        </select>
+      </div>
+
+      <div>
+        <label>Status</label>
+        <select th:field="*{enabled}">
+          <option value="true">Active</option>
+          <option value="false">Disabled</option>
+        </select>
+      </div>
+
+      <div>
+        <button type="button" class="btn btn-success" onclick="submitUserForm()">Add User</button>
+        <a th:href="@{/admin/users}" class="btn btn-secondary">Cancel</a>
+      </div>
+    </form>
+  </div>
+</div>
+
+</body>
+</html>

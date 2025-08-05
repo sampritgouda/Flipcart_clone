@@ -1,0 +1,258 @@
+       
+
+        .order-container {
+            width: 90%;
+            margin: 20px auto;
+            display: flex;
+            gap: 20px;
+        }
+
+        .left-section, .right-section {
+            background: #fff;
+            padding: 20px;
+            border-radius: 6px;
+        }
+
+        .left-section {
+            flex: 2;
+        }
+
+        .right-section {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            gap:10px;
+        }
+
+        .product-card {
+            display: flex;
+            justify-content:space-between;
+            gap: 20px;
+            margin-bottom: 20px;
+            border-bottom: 1px solid #ddd;
+            padding-bottom: 10px;
+        }
+
+        .product-card img {
+            width: 100px;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+
+        .product-details {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            gap:10px;
+        }
+
+        .price {
+            font-weight: bold;
+            color: #0baf61;
+        }
+
+        .status {
+            font-weight: bold;
+            font-size: 16px;
+        }
+
+        .status.green {
+            color: green;
+        }
+
+        .status.red {
+            color: red;
+        }
+
+        .timeline {
+            margin-top: 20px;
+        }
+
+        .timeline-item {
+            margin-bottom: 8px;
+        }
+
+        .price-table td {
+            padding: 4px 0;
+        }
+
+        .price-table .label {
+            color: #555;
+        }
+
+        .price-table .value {
+            text-align: right;
+        }
+
+        .total-amount {
+            font-size: 18px;
+            font-weight: bold;
+        }
+        
+        .address-box
+        {
+        display: flex;
+        height: 40px;
+        padding: 5px;
+        background-color: silver;
+        border-radius:5px;
+        align-items: center;
+        gap:30px;
+        }
+        
+        .ram-color
+        {
+        display: flex;
+        gap:30px;
+        }
+        
+        .p-name{
+        font-size: 20px;
+        }
+        
+.flipkart-tracker {
+    position: relative;
+    margin-top: 20px;
+    padding-left: 30px;
+    display: flex;
+    flex-direction: column;
+    
+}
+
+
+
+.tracker-step {
+    position: relative;
+    display: flex;
+    align-items: flex-end;
+    
+    gap: 12px;
+    z-index: 1;
+    height: 40px;
+}
+
+.tracker-step.active .circle-icon {
+    background-color: #2e7d32;
+    border-color: #2e7d32;
+    color: #fff;
+}
+.tracker-step.active
+{
+    border-left:2px solid #2e7d32;
+	
+}
+
+.circle-icon {
+    height: 18px;
+    width: 18px;
+    border-radius: 50%;
+    border: 2px solid #ccc;
+    background-color: #ccc;
+    font-size: 12px;
+    font-weight: bold;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-top: 2px;
+    z-index: 2;
+    position: relative;
+}
+
+.step-details {
+    display: flex;
+    gap:20px;
+    margin-top: -2px;
+}
+
+.step-title {
+    font-weight: 600;
+    font-size: 15px;
+    color: #333;
+}
+
+.step-time {
+    font-size: 13px;
+    color: #777;
+    margin-top: 0px;
+}
+
+.tracker-step.active .step-title,
+.tracker-step.active .step-time {
+    color: #2e7d32;
+}
+
+.circle-icon {
+    margin-left: -11px; /* fine-tune if necessary */
+}
+
+.btn-cancel
+{
+	margin-top:30px;
+	margin-left:10px;
+	width: auto;
+	padding: 10px;
+	border-radius: 5px;
+	font-size: 15px;
+	background-color: red;
+	border: none;
+	color: white;
+	cursor: pointer;
+}
+
+
+.agent-info
+{
+	margin-top: 40px;
+	padding: 20px;
+	background-color: #c0c0c0;
+	border-radius: 10px;
+	display: flex;
+	flex-direction: column;
+	gap:8px;
+}
+
+
+.address-popup
+{
+	position:absolute;
+	left:20%;
+	top:20%;
+    width: 58%;
+    padding: 20px;
+    border: 1px solid #ddd;
+    border-radius: 8px;
+    background-color: #fff;
+    z-index: 99;
+    display: none;
+}
+
+
+
+.address-popup, h2
+{
+	margin-bottom: 10px;
+}
+
+.address-card {
+    border: 1px solid #ccc;
+    margin-bottom: 10px;
+    padding: 10px;
+    border-radius: 6px;
+}
+
+.deliver-button {
+    margin-top: 15px;
+    background-color: #ff6600;
+    color: #fff;
+    padding: 10px 20px;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+}
+
+.address-list
+{
+	display: flex;
+	flex-direction: column;
+	gap:10px;
+}

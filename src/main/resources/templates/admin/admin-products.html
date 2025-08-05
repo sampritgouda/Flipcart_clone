@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="admin/base::layout(~{::content})">
+<head>
+  <title>Manage Products</title>
+  <meta charset="UTF-8">
+
+</head>
+<body>
+<div th:fragment="content" class="container-main">
+  <div class="container mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+      <h2 class="head">All Products</h2>
+    </div>
+
+    <!-- Search & Filter -->
+    <div class="header-row">
+      <div class="col-md-6">
+        <input type="text" id="searchInput" class="form-control" placeholder="Search by name..." onkeyup="filterProducts()">
+      </div>
+      <div class="col-md-4">
+        <select id="categoryFilter" class="form-select" onchange="filterProducts()">
+          <option value="">All Categories</option>
+          <option th:each="category : ${categories}" th:value="${category.name}" th:text="${category.name}"></option>
+        </select>
+      </div>
+      <a href="/admin/product/add" class="btn btn-primary btn-sm">+ Add Product</a>
+    </div>
+
+    <!-- Product Table -->
+    <div class="table-responsive">
+      <table class="table table-bordered table-hover align-middle" id="productTable">
+        <thead class="table-dark">
+          <tr>
+            <th>ID</th>
+            <th>Image</th>
+            <th>Name</th>
+            <th>Brand</th>
+            <th>Category</th>
+            <th>Price</th>
+            <th>Discount</th>
+            <th>Final Price</th>
+            <th>Rating</th>
+            <th>Available</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr th:each="product : ${products}">
+            <td th:text="${product.id}"></td>
+            <td><img th:src="@{${product.imageUrl}}" style="width: 60px; height: 60px; object-fit: cover;"></td>
+            <td th:text="${product.name}" class="product-name"></td>
+            <td th:text="${product.brand}"></td>
+            <td th:text="${product.category.name}" class="product-category"></td>
+            <td>₹ <span th:text="${product.price}">0.0</span></td>
+            <td><span th:text="${product.discount}">0</span>%</td>
+            <td>₹ <span th:text="${product.discountedPrice}"></span></td>
+            <td th:text="${product.rating}">0.0</td>
+            <td>
+              <span th:text="${product.available ? 'Yes' : 'No'}"
+                    th:classappend="${product.available ? 'text-success' : 'text-danger'}"></span>
+            </td>
+            <td>
+              <a th:href="@{'/admin/product/edit/' + ${product.id}}" class="btn btn-sm btn-warning">Edit</a>
+          <a href="#" class="btn btn-sm btn-danger"
+   th:onclick="|confirmDelete(${product.id})|">Delete</a>
+
+              <a th:href="@{'/admin/product/' + ${product.id} + '/variants'}" class="btn btn-sm btn-info mt-1">Manage Variants</a>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div th:if="${products.size() == 0}" class="text-center mt-4">
+      <p class="text-muted">No products found.</p>
+    </div>
+  </div>
+</div>
+
+
+</body>
+</html>

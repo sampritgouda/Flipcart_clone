@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="admin/base::layout(~{::order-content})">
+<head>
+    <title>Order Details</title>
+    <meta charset="UTF-8">
+   
+</head>
+<body>
+    <div class="main-content" th:fragment="order-content">
+        <div class="order-container">
+            <div class="order-header">
+                <h2>Order Details (ID: <span th:text="${order.orderId}"></span>)</h2>
+            </div>
+
+            <!-- Order Info -->
+            <div class="section-title">Order Information</div>
+            <div class="info-group">
+                <div class="info-item">
+                    <label>Order Date:</label>
+                    <span th:text="${#dates.format(order.orderDate, 'dd MMM yyyy HH:mm')}"></span>
+                </div>
+                <div class="info-item">
+                    <label>Status:</label>
+                    <span th:text="${order.status}"></span>
+                </div>
+                <div class="info-item">
+                    <label>Payment Mode:</label>
+                    <span th:text="${order.paymentMode}"></span>
+                </div>
+                <div class="info-item">
+                    <label>Total Amount:</label>
+                    <span>&#8377;<span th:text="${order.totalAmount}"></span></span>
+                </div>
+            </div>
+
+            <!-- Address Info -->
+            <div class="section-title">Shipping Address</div>
+            <div class="info-group">
+                <div class="info-item">
+                    <label>Name:</label>
+                    <span th:text="${address.name}"></span>
+                </div>
+                <div class="info-item">
+                    <label>Mobile:</label>
+                    <span th:text="${address.mobileNumber}"></span>
+                </div>
+                <div class="info-item">
+                    <label>Alternate Mobile:</label>
+                    <span th:text="${address.optionalMobileNumber} ?: 'N/A'"></span>
+                </div>
+                <div class="info-item">
+                    <label>City:</label>
+                    <span th:text="${address.city}"></span>
+                </div>
+                <div class="info-item">
+                    <label>State:</label>
+                    <span th:text="${address.state}"></span>
+                </div>
+                <div class="info-item">
+                    <label>Pincode:</label>
+                    <span th:text="${address.pincode}"></span>
+                </div>
+                <div class="info-item" style="flex: 100%">
+                    <label>Full Address:</label>
+                    <span th:text="${address.locality} + ', ' + ${address.addressLine} + ', ' + ${address.landmark}"></span>
+                </div>
+            </div>
+
+            <!-- Order Items -->
+            <div class="section-title">Order Items</div>
+            <div th:each="item : ${orderItems}" class="item-card">
+                <img th:src="@{${item.variant.product.imageUrl}}" alt="Product Image">
+                <div class="item-details">
+                    <p><strong th:text="${item.variant.product.name}"></strong></p>
+                    <p>Variant: <span th:text="${item.variant.color} + ' / ' + ${item.variant.size}"></span></p>
+                    <p>Quantity: <span th:text="${item.quantity}"></span></p>
+                    <p>Price: ₹<span th:text="${item.price}"></span></p>
+                </div>
+            </div>
+
+            <!-- Back Button -->
+            <a class="btn-back" href="/admin/order/all">← Back to Orders</a>
+        </div>
+    </div>
+</body>
+</html>

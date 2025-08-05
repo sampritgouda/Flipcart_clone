@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+	th:replace="home::layout(~{::prduct-details})">
+<head>
+<meta charset="UTF-8">
+<title>Product Details</title>
+
+</head>
+<body>
+	<div th:fragment="prduct-details">
+		<div class="container">
+			<div class="product-image">
+
+				<i class="fa-heart wishlist"
+     id="wishlistIcon"
+     th:classappend="${iswishlist} ? 'fas':'far'"
+     th:attr="data-product-id=${product.id}"
+     onclick="toggleWishlist(this)"
+     style="font-size: 24px; cursor: pointer; color: #d12f55;"></i>
+				<img th:src="${product.imageUrl}" alt="Product Image">
+
+				<div id="buy" class="buttons"
+					th:style="${product.isAvailable} ?'': 'display:none' ">
+					<a th:href="@{'/add-to-cart/' + ${product.id}}"
+						class="cart-button btn">Add to cart</a> <a href="#"
+						onclick="buyNow()" class="buy-button btn">Buy Now</a>
+				</div>
+
+				<!-- If product is not available -->
+				<div class="buttons" id="notify" style="display: none;">
+					<a href="#" class="notify-button btn"
+						onclick="submitNotifyRequest()">Notify Me</a>
+				</div>
+
+				<p class="notify-p" id="notify-msg"
+					th:style="${product.isAvailable} ? 'display:none' : ''">Get
+					notified when this item comes back in stock.</p>
+				<!-- No Variant Available -->
+				<div id="notAvailableMsg" class="not-available-message"
+					style="display: none; justify-content: center; align-items: center; color: red; margin-top: 10px;">
+					This combination is not available.</div>
+
+			</div>
+
+			<div class="selected-product-details">
+				<h2 class="product-name" th:text="${product.name}">Product Name</h2>
+				<p class="rating">
+					<span th:text="${product.rating}">0.0</span> <i class="fas fa-star"
+						style="font-size: 10px;"></i>
+				</p>
+				<p>
+					<span th:text="${product.brand}">Brand</span>
+				</p>
+				<div class="price-row">
+					<p class="price">
+						₹<span id="priceDisplay" th:text="${product.discountedPrice}">0.00</span>
+					</p>
+					<del class="discounted-price">
+						₹<span th:text="${product.price}">0.00</span>
+					</del>
+					<p class="discount">
+						<span th:text="${product.discount}">0.00</span>% off
+					</p>
+				</div>
+				<div class="highlights">
+					<h4>Highlights :</h4>
+					<ul>
+						<li th:each="h : ${product.highlights.split(',')}"
+							th:text=" ${h.trim()}"></li>
+					</ul>
+
+				</div>
+				<p class="description">
+					<strong>Description:</strong> <span
+						th:text="${product.description}">Description here</span>
+				</p>
+				<p>
+					<strong>Category:</strong> <span th:text="${product.category.name}">Category</span>
+				</p>
+
+				<div class="variant-select">
+					<div class="size-section">
+						<div>Select Size:</div>
+						<div class="variant-buttons">
+							<button th:each="size, stat : ${sizes}" th:text="${size}"
+								class="variant-btn size-btn"
+								th:classappend="${stat.index == 0} ? ' active' : ''"
+								onclick="selectSize(this)"></button>
+
+						</div>
+					</div>
+
+					<div class="color-section">
+						<div>Select Color:</div>
+						<div class="variant-buttons">
+							<button th:each="color, stat : ${colors}" th:text="${color}"
+								class="variant-btn color-btn"
+								th:classappend="${stat.index == 0} ? ' active' : ''"
+								onclick="selectColor(this)"></button>
+
+						</div>
+					</div>
+				</div>
+
+
+				<!-- Stock Display -->
+				<div class="variant-section">
+					<p>
+						<strong>Stock Available:</strong> <span id="stockDisplay">--</span>
+					</p>
+				</div>
+
+			</div>
+		</div>
+		
+
+
+		<div class="similar-products">
+			<h3>Similar Products</h3>
+			<div class="similar-row">
+				<div class="similar-card" th:each="p : ${similarProducts}">
+					<a th:href="@{'/product/' + ${p.id}}">
+						<div class="img-container">
+							<img th:src="${p.imageUrl}" alt="Similar Product">
+						</div>
+					</a>
+					<h4 th:text="${p.name}">Product Name</h4>
+					<p>
+						₹<span th:text="${p.price}">0.00</span>
+					</p>
+				</div>
+			</div>
+		</div>
+
+
+	</div>
+
+	
+
+</body>
+</html>

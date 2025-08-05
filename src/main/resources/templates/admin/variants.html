@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="admin/base::layout(~{::variant-content})">
+<head>
+  <meta charset="UTF-8">
+  <title>Manage Variants</title>
+  <style>
+   
+  </style>
+</head>
+<body>
+
+<div class="main-content" th:fragment="variant-content">
+  <div class="topbar">
+    Manage Variants for: <span th:text="${product.name}"></span>
+  </div>
+
+  <div id="successMsg" class="alert alert-success"></div>
+  <div id="errorMsg" class="alert alert-danger"></div>
+<div class="card">
+  <form id="variantForm">
+    <input type="hidden" name="productId" th:value="${product.id}" id="productId">
+
+    <div class="form-row">
+      <input type="text" id="color" placeholder="Color" required>
+      <input type="text" id="size" placeholder="Size" required>
+      <input type="number" step="0.01" id="variantPrice" placeholder="Price" required>
+      <input type="number" step="0.1" id="discount" placeholder="Discount (%)" required>
+      <input type="number" id="stock" placeholder="Stock" required>
+      <input type="hidden" id="variantId">
+<button type="button" onclick="submitVariant()">Save Variant</button>
+
+    </div>
+  </form>
+</div>
+
+  <div class="card">
+    <h3>Existing Variants</h3>
+    <table>
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>Color</th>
+          <th>Size</th>
+          <th>Price</th>
+          <th>Discount</th>
+          <th>Final Price</th>
+          <th>Stock</th>
+          <th>Action</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr th:each="v : ${variants}">
+          <td th:text="${v.variantId}">1</td>
+          <td th:text="${v.color}">Red</td>
+          <td th:text="${v.size}">L</td>
+          <td th:text="${v.variantPrice}">1000</td>
+          <td th:text="${v.discount} + '%'">10%</td>
+          <td th:text="${v.discountedPrice}">900</td>
+          <td th:text="${v.stock}">20</td>
+          <td>
+         <button class="btn-edit"
+        th:attr="data-id=${v.variantId}, 
+                 data-color=${v.color}, 
+                 data-size=${v.size}, 
+                 data-price=${v.variantPrice}, 
+                 data-discount=${v.discount}, 
+                 data-stock=${v.stock}"
+        onclick="editVariant(this)">
+  Edit
+</button>
+
+          
+            <button th:onclick="|deleteVariant('${v.variantId}', '${product.id}')|">Delete</button>
+
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+
+
+</body>
+</html>

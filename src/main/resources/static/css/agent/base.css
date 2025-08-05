@@ -1,0 +1,92 @@
+/* base.css for delivery agent */
+
+body {
+    margin: 0;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background-color: #f7f9fc;
+}
+
+#heading:hover
+{
+	background-color: transparent;
+}
+
+.sidebar {
+    position: fixed;
+    left: 0;
+    top: 0;
+    width: 220px;
+    height: 100%;
+    background-color: #1e3a8a;
+    color: #fff;
+    padding-top: 20px;
+    box-shadow: 2px 0 8px rgba(0, 0, 0, 0.1);
+}
+
+.sidebar ul {
+    list-style-type: none;
+    padding: 0;
+    margin: 0;
+}
+
+.sidebar ul li {
+    margin: 16px 0;
+}
+
+.sidebar ul li a {
+    color: #fff;
+    text-decoration: none;
+    display: block;
+    padding: 12px 20px;
+    transition: background-color 0.2s ease;
+}
+
+.sidebar ul li a:hover {
+    background-color: #3b82f6;
+    border-radius: 4px;
+}
+
+.base-content-container {
+    margin-left: 240px;
+    padding: 30px;
+}
+
+.alert {
+	position:absolute;
+    top:3%;
+    left:45%;
+    padding: 15px;
+    border-radius: 5px;
+    font-weight: bold;
+    display: none;
+}
+
+.alert-success {
+    background-color: #d1e7dd;
+    color: #0f5132;
+}
+
+.alert-danger {
+    background-color: #f8d7da;
+    color: #842029;
+}
+
+
+/* CSS */
+.loader {
+	z-index:10;
+  border: 8px solid #f3f3f3;       /* Light grey */
+  border-top: 8px solid #3498db;   /* Blue */
+  border-radius: 50%;
+  width: 60px;
+  height: 60px;
+  animation: spin 1s linear infinite;
+  margin: 50px auto; /* Center horizontally */
+}
+
+@keyframes spin {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+
+    

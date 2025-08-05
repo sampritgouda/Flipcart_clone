@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<body>
+  <div th:fragment="side">
+    <nav class="sidebar">
+      <ul>
+      <li><a th:href="@{/}" style="font-size: 23px;color:red;" id="heading">Agent Panel</a></li>
+        <li><a th:href="@{/agent/dashboard}">Dashboard</a></li>
+        <li><a th:href="@{/agent/assigned-orders}">Assigned Orders</a></li>
+        <li><a th:href="@{/agent/history}">Delivery History</a></li>
+        <li><a th:href="@{/agent/profile/personal}">Profile</a></li>
+        <li><a th:href="@{/logout}">Logout</a></li>
+      </ul>
+    </nav>
+  </div>
+</body>
+</html>
