@@ -13,9 +13,17 @@ import jakarta.mail.internet.InternetAddress;
 import jakarta.mail.internet.MimeMessage;
 
 
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
+
 @Service
 public class EmailService {
+
+    @Value("${spring.mail.username:samprit7019@gmail.com}")
+    private String mailUsername;
+
+    @Value("${spring.mail.password:iesadrgzwbbacgks}")
+    private String mailPassword;
 
     public int sendOTP(String email) {
         int otpValue = 0;
@@ -35,13 +43,13 @@ public class EmailService {
 
             Session session = Session.getInstance(props, new jakarta.mail.Authenticator() {
                 protected PasswordAuthentication getPasswordAuthentication() {
-                    return new PasswordAuthentication("samprit7019@gmail.com", "yyspcvxthhvekebv");
+                    return new PasswordAuthentication(mailUsername, mailPassword);
                 }
             });
 
             try {
                 MimeMessage message = new MimeMessage(session);
-                message.setFrom(new InternetAddress("samprit7019@gmail.com", "showcart"));
+                message.setFrom(new InternetAddress(mailUsername, "showcart"));
                 message.addRecipient(Message.RecipientType.TO, new InternetAddress(email));
                 message.setSubject("Your OTP Code - ShowCart Signup");
 
@@ -86,13 +94,13 @@ public class EmailService {
 
             Session session = Session.getInstance(props, new jakarta.mail.Authenticator() {
                 protected PasswordAuthentication getPasswordAuthentication() {
-                    return new PasswordAuthentication("samprit7019@gmail.com", "yyspcvxthhvekebv");
+                    return new PasswordAuthentication(mailUsername, mailPassword);
                 }
             });
 
             try {
                 MimeMessage message = new MimeMessage(session);
-                message.setFrom(new InternetAddress("samprit7019@gmail.com", "Flipcart Team"));
+                message.setFrom(new InternetAddress(mailUsername, "Flipcart Team"));
                 message.addRecipient(Message.RecipientType.TO, new InternetAddress(email));
                 message.setSubject("Welcome to Flipcart - Delivery Agent Confirmation");
 
@@ -139,13 +147,13 @@ public class EmailService {
 
             Session session = Session.getInstance(props, new jakarta.mail.Authenticator() {
                 protected PasswordAuthentication getPasswordAuthentication() {
-                    return new PasswordAuthentication("samprit7019@gmail.com", "yyspcvxthhvekebv");
+                    return new PasswordAuthentication(mailUsername, mailPassword);
                 }
             });
 
             try {
                 MimeMessage message = new MimeMessage(session);
-                message.setFrom(new InternetAddress("samprit7019@gmail.com", "showcart"));
+                message.setFrom(new InternetAddress(mailUsername, "showcart"));
                 message.addRecipient(Message.RecipientType.TO, new InternetAddress(email));
                 message.setSubject("Your OTP Code - ShowCart Order");
 

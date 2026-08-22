@@ -1,0 +1,9 @@
+.git
+.gitignore
+.mvn
+target
+.settings
+.classpath
+.project
+*.log
+.DS_Store

@@ -1,0 +1,19 @@
+services:
+  - type: web
+    name: flipcart-clone
+    env: docker
+    plan: free
+    dockerfilePath: Dockerfile
+    envVars:
+      - key: PORT
+        value: 8080
+      - key: SPRING_DATASOURCE_URL
+        sync: false
+      - key: SPRING_DATASOURCE_USERNAME
+        sync: false
+      - key: SPRING_DATASOURCE_PASSWORD
+        sync: false
+      - key: MAIL_USERNAME
+        value: samprit7019@gmail.com
+      - key: MAIL_PASSWORD
+        value: iesadrgzwbbacgks
