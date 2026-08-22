@@ -34,18 +34,32 @@ public class EmailService {
             otpValue = 100000 + rand.nextInt(900000);
 
      
-            // SMTP configuration
-            Properties props = new Properties();
-            props.put("mail.smtp.auth", "true");
-            props.put("mail.smtp.starttls.enable", "true");
-            props.put("mail.smtp.host", "smtp.gmail.com");
-            props.put("mail.smtp.port", "587");
+    private Session createSmtpSession() {
+        Properties props = new Properties();
+        props.put("mail.smtp.auth", "true");
+        props.put("mail.smtp.starttls.enable", "true");
+        props.put("mail.smtp.starttls.required", "true");
+        props.put("mail.smtp.ssl.protocols", "TLSv1.2");
+        props.put("mail.smtp.ssl.trust", "smtp.gmail.com");
+        props.put("mail.smtp.host", "smtp.gmail.com");
+        props.put("mail.smtp.port", "587");
 
-            Session session = Session.getInstance(props, new jakarta.mail.Authenticator() {
-                protected PasswordAuthentication getPasswordAuthentication() {
-                    return new PasswordAuthentication(mailUsername, mailPassword);
-                }
-            });
+        return Session.getInstance(props, new jakarta.mail.Authenticator() {
+            @Override
+            protected PasswordAuthentication getPasswordAuthentication() {
+                return new PasswordAuthentication(mailUsername, mailPassword);
+            }
+        });
+    }
+
+    public int sendOTP(String email) {
+        int otpValue = 0;
+
+        if (email != null && !email.trim().isEmpty()) {
+            Random rand = new Random();
+            otpValue = 100000 + rand.nextInt(900000);
+
+            Session session = createSmtpSession();
 
             try {
                 MimeMessage message = new MimeMessage(session);
@@ -72,31 +86,16 @@ public class EmailService {
                 System.out.println("OTP email sent successfully.");
             } catch (MessagingException | UnsupportedEncodingException e) {
                 e.printStackTrace();
-                throw new RuntimeException("Failed to send OTP email", e);
+                throw new RuntimeException("Failed to send OTP email: " + e.getMessage(), e);
             }
         }
 
         return otpValue;
     }
-    
-    
-    
-    
-    
-    
+
     public void sendDeliveryAgentConfirmation(String email, String agentName) {
         if (email != null && !email.trim().isEmpty()) {
-            Properties props = new Properties();
-            props.put("mail.smtp.auth", "true");
-            props.put("mail.smtp.starttls.enable", "true");
-            props.put("mail.smtp.host", "smtp.gmail.com");
-            props.put("mail.smtp.port", "587");
-
-            Session session = Session.getInstance(props, new jakarta.mail.Authenticator() {
-                protected PasswordAuthentication getPasswordAuthentication() {
-                    return new PasswordAuthentication(mailUsername, mailPassword);
-                }
-            });
+            Session session = createSmtpSession();
 
             try {
                 MimeMessage message = new MimeMessage(session);
@@ -122,34 +121,20 @@ public class EmailService {
                 System.out.println("Delivery agent confirmation email sent successfully.");
             } catch (MessagingException | UnsupportedEncodingException e) {
                 e.printStackTrace();
-                throw new RuntimeException("Failed to send delivery agent confirmation email", e);
+                throw new RuntimeException("Failed to send delivery agent confirmation email: " + e.getMessage(), e);
             }
         }
     }
-    
-    
-    public int sendDeliveryotp(String email,String option) {
+
+    public int sendDeliveryotp(String email, String option) {
         int otpValue = 0;
 
-        String sub = option.equals("DELIVER") ? "delivery" : "cancel";
+        String sub = "DELIVER".equals(option) ? "delivery" : "cancel";
         if (email != null && !email.trim().isEmpty()) {
-            // Generate 6-digit OTP
             Random rand = new Random();
             otpValue = 100000 + rand.nextInt(900000);
 
-     
-            // SMTP configuration
-            Properties props = new Properties();
-            props.put("mail.smtp.auth", "true");
-            props.put("mail.smtp.starttls.enable", "true");
-            props.put("mail.smtp.host", "smtp.gmail.com");
-            props.put("mail.smtp.port", "587");
-
-            Session session = Session.getInstance(props, new jakarta.mail.Authenticator() {
-                protected PasswordAuthentication getPasswordAuthentication() {
-                    return new PasswordAuthentication(mailUsername, mailPassword);
-                }
-            });
+            Session session = createSmtpSession();
 
             try {
                 MimeMessage message = new MimeMessage(session);
@@ -158,15 +143,15 @@ public class EmailService {
                 message.setSubject("Your OTP Code - ShowCart Order");
 
                 message.setContent(
-                		"<html><body>" +
-                                "<h2>ShowCart - " + sub +" Verification</h2>" +
-                                "<p>Dear Customer,</p>" +
-                                "<p>Please confirm your order " +sub +"  with the following OTP:</p>" +
-                                "<h3 style='color:#2e63e7; font-size:24px;'>" + otpValue + "</h3>" +
-                                "<p>This OTP is valid for 10 minutes.</p>" +
-                                "<p>If you didn't request this "+sub+"  , please contact our support team.</p>" +
-                                "<br><p>Thanks,<br>ShowCart Team</p>" +
-                        "</body></html>",
+                    "<html><body>" +
+                            "<h2>ShowCart - " + sub +" Verification</h2>" +
+                            "<p>Dear Customer,</p>" +
+                            "<p>Please confirm your order " + sub +" with the following OTP:</p>" +
+                            "<h3 style='color:#2e63e7; font-size:24px;'>" + otpValue + "</h3>" +
+                            "<p>This OTP is valid for 10 minutes.</p>" +
+                            "<p>If you didn't request this "+ sub +", please contact our support team.</p>" +
+                            "<br><p>Thanks,<br>ShowCart Team</p>" +
+                    "</body></html>",
                     "text/html"
                 );
 
@@ -174,7 +159,7 @@ public class EmailService {
                 System.out.println("OTP email sent successfully.");
             } catch (MessagingException | UnsupportedEncodingException e) {
                 e.printStackTrace();
-                throw new RuntimeException("Failed to send OTP email", e);
+                throw new RuntimeException("Failed to send OTP email: " + e.getMessage(), e);
             }
         }
 

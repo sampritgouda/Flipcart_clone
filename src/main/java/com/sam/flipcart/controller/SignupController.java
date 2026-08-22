@@ -54,10 +54,13 @@ public class SignupController {
            }
            else
            {
-            int generatedOtp = emailService.sendOTP(email);
-            session.setAttribute("otp", generatedOtp);
-            model.addAttribute("otpSent", true);
-
+                try {
+                    int generatedOtp = emailService.sendOTP(email);
+                    session.setAttribute("otp", generatedOtp);
+                    model.addAttribute("otpSent", true);
+                } catch (Exception e) {
+                    model.addAttribute("error", "Failed to send OTP email: " + e.getMessage());
+                }
            }
            session.setAttribute("email", email);
            model.addAttribute("email", email);
@@ -126,10 +129,14 @@ public class SignupController {
             }
 
             // Step 2: Send OTP if user exists
-            int generatedOtp = emailService.sendOTP(email);
-            session.setAttribute("otp", generatedOtp);
-            session.setAttribute("email", email);
-            model.addAttribute("otpSent", true);
+            try {
+                int generatedOtp = emailService.sendOTP(email);
+                session.setAttribute("otp", generatedOtp);
+                session.setAttribute("email", email);
+                model.addAttribute("otpSent", true);
+            } catch (Exception e) {
+                model.addAttribute("error", "Failed to send OTP email: " + e.getMessage());
+            }
             model.addAttribute("email", email);
             model.addAttribute("css", "signup");
             return "login";

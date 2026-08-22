@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <title>My Profile</title>
 </head>
-<body th:replace="home::layout(~{::profile})">
+<body th:replace="~{home::layout(~{::profile})}">
     <div th:fragment="profile" class="profile-main">
         <div class="profile-wrapper">
             <div class="sidebar">
