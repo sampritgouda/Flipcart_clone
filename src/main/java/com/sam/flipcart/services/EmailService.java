@@ -1,6 +1,10 @@
 package com.sam.flipcart.services;
 
 import java.io.UnsupportedEncodingException;
+import java.net.URI;
+import java.net.http.HttpClient;
+import java.net.http.HttpRequest;
+import java.net.http.HttpResponse;
 import java.util.Properties;
 import java.util.Random;
 
@@ -11,7 +15,6 @@ import jakarta.mail.Session;
 import jakarta.mail.Transport;
 import jakarta.mail.internet.InternetAddress;
 import jakarta.mail.internet.MimeMessage;
-
 
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
@@ -28,14 +31,82 @@ public class EmailService {
     @Value("${spring.mail.port:465}")
     private String mailPort;
 
+    @Value("${email.api.key:}")
+    private String emailApiKey;
+
+    @Value("${email.api.provider:resend}")
+    private String emailApiProvider;
+
+    private boolean sendViaHttpApi(String toEmail, String subject, String htmlBody) {
+        if (emailApiKey == null || emailApiKey.trim().isEmpty()) {
+            return false;
+        }
+
+        try {
+            HttpClient client = HttpClient.newHttpClient();
+            String jsonPayload;
+            HttpRequest request;
+
+            String safeSubject = escapeJson(subject);
+            String safeHtml = escapeJson(htmlBody);
+
+            if ("brevo".equalsIgnoreCase(emailApiProvider)) {
+                jsonPayload = String.format(
+                    "{\"sender\":{\"name\":\"ShowCart\",\"email\":\"%s\"},\"to\":[{\"email\":\"%s\"}],\"subject\":\"%s\",\"htmlContent\":\"%s\"}",
+                    mailUsername, toEmail, safeSubject, safeHtml
+                );
+                request = HttpRequest.newBuilder()
+                        .uri(URI.create("https://api.brevo.com/v3/smtp/email"))
+                        .header("api-key", emailApiKey)
+                        .header("Content-Type", "application/json")
+                        .POST(HttpRequest.BodyPublishers.ofString(jsonPayload))
+                        .build();
+            } else {
+                jsonPayload = String.format(
+                    "{\"from\":\"ShowCart <onboarding@resend.dev>\",\"to\":[\"%s\"],\"subject\":\"%s\",\"html\":\"%s\"}",
+                    toEmail, safeSubject, safeHtml
+                );
+                request = HttpRequest.newBuilder()
+                        .uri(URI.create("https://api.resend.com/emails"))
+                        .header("Authorization", "Bearer " + emailApiKey)
+                        .header("Content-Type", "application/json")
+                        .POST(HttpRequest.BodyPublishers.ofString(jsonPayload))
+                        .build();
+            }
+
+            HttpResponse<String> response = client.send(request, HttpResponse.BodyHandlers.ofString());
+            if (response.statusCode() >= 200 && response.statusCode() < 300) {
+                System.out.println("Email sent successfully via HTTP API (" + emailApiProvider + ").");
+                return true;
+            } else {
+                System.err.println("HTTP Email API returned status " + response.statusCode() + ": " + response.body());
+                return false;
+            }
+        } catch (Exception e) {
+            System.err.println("Failed to send email via HTTP API: " + e.getMessage());
+            return false;
+        }
+    }
+
+    private String escapeJson(String text) {
+        if (text == null) return "";
+        return text.replace("\\", "\\\\")
+                   .replace("\"", "\\\"")
+                   .replace("\b", "\\b")
+                   .replace("\f", "\\f")
+                   .replace("\n", "\\n")
+                   .replace("\r", "\\r")
+                   .replace("\t", "\\t");
+    }
+
     private Session createSmtpSession(String port) {
         Properties props = new Properties();
         props.put("mail.smtp.auth", "true");
         props.put("mail.smtp.host", "smtp.gmail.com");
         props.put("mail.smtp.ssl.trust", "smtp.gmail.com");
-        props.put("mail.smtp.connectiontimeout", "5000"); // 5 seconds timeout
-        props.put("mail.smtp.timeout", "5000");
-        props.put("mail.smtp.writetimeout", "5000");
+        props.put("mail.smtp.connectiontimeout", "4000"); // 4 seconds timeout
+        props.put("mail.smtp.timeout", "4000");
+        props.put("mail.smtp.writetimeout", "4000");
 
         if ("465".equals(port)) {
             props.put("mail.smtp.ssl.enable", "true");
@@ -57,8 +128,7 @@ public class EmailService {
         });
     }
 
-    private void sendMessageWithFallback(MimeMessagePreparer preparer) throws MessagingException, UnsupportedEncodingException {
-        // Try configured port first (default 465), fallback to 587 if timeout occurs
+    private boolean sendMessageWithFallback(MimeMessagePreparer preparer) {
         String primaryPort = mailPort != null && !mailPort.isEmpty() ? mailPort : "465";
         String fallbackPort = "465".equals(primaryPort) ? "587" : "465";
 
@@ -67,17 +137,20 @@ public class EmailService {
             MimeMessage message = new MimeMessage(session);
             preparer.prepare(message);
             Transport.send(message);
-            System.out.println("Email sent successfully using port " + primaryPort + ".");
-        } catch (MessagingException e) {
-            System.err.println("Failed on port " + primaryPort + ": " + e.getMessage() + ". Retrying on port " + fallbackPort + "...");
+            System.out.println("Email sent successfully using SMTP port " + primaryPort + ".");
+            return true;
+        } catch (Exception e) {
+            System.err.println("Failed on SMTP port " + primaryPort + ": " + e.getMessage() + ". Retrying port " + fallbackPort + "...");
             try {
                 Session fallbackSession = createSmtpSession(fallbackPort);
                 MimeMessage fallbackMessage = new MimeMessage(fallbackSession);
                 preparer.prepare(fallbackMessage);
                 Transport.send(fallbackMessage);
-                System.out.println("Email sent successfully using fallback port " + fallbackPort + ".");
-            } catch (MessagingException fallbackEx) {
-                throw fallbackEx;
+                System.out.println("Email sent successfully using SMTP fallback port " + fallbackPort + ".");
+                return true;
+            } catch (Exception fallbackEx) {
+                System.err.println("SMTP blocked on ports " + primaryPort + " and " + fallbackPort + ": " + fallbackEx.getMessage());
+                return false;
             }
         }
     }
@@ -95,29 +168,32 @@ public class EmailService {
             otpValue = 100000 + rand.nextInt(900000);
             final int currentOtp = otpValue;
 
-            try {
-                sendMessageWithFallback((message) -> {
+            String subject = "Your OTP Code - ShowCart Signup";
+            String htmlContent = "<html><body>" +
+                    "<h2>ShowCart Signup Verification</h2>" +
+                    "<p>Hello,</p>" +
+                    "<p>Your One-Time Password (OTP) is:</p>" +
+                    "<h3 style='color:blue;'>" + currentOtp + "</h3>" +
+                    "<p>This OTP is valid for 10 minutes.</p>" +
+                    "<p>If you didn't request this, please ignore this email.</p>" +
+                    "<br><p>Thanks,<br>ShowCart Team</p>" +
+                    "</body></html>";
+
+            boolean sent = sendViaHttpApi(email, subject, htmlContent);
+
+            if (!sent) {
+                sent = sendMessageWithFallback((message) -> {
                     message.setFrom(new InternetAddress(mailUsername, "showcart"));
                     message.addRecipient(Message.RecipientType.TO, new InternetAddress(email));
-                    message.setSubject("Your OTP Code - ShowCart Signup");
-                    message.setContent(
-                        "<html>" +
-                            "<body>" +
-                            "<h2>ShowCart Signup Verification</h2>" +
-                            "<p>Hello,</p>" +
-                            "<p>Your One-Time Password (OTP) is:</p>" +
-                            "<h3 style='color:blue;'>" + currentOtp + "</h3>" +
-                            "<p>This OTP is valid for 10 minutes.</p>" +
-                            "<p>If you didn't request this, please ignore this email.</p>" +
-                            "<br><p>Thanks,<br>ShowCart Team</p>" +
-                            "</body>" +
-                        "</html>",
-                        "text/html"
-                    );
+                    message.setSubject(subject);
+                    message.setContent(htmlContent, "text/html");
                 });
-            } catch (MessagingException | UnsupportedEncodingException e) {
-                e.printStackTrace();
-                throw new RuntimeException("Failed to send OTP email: " + e.getMessage(), e);
+            }
+
+            if (!sent) {
+                System.out.println("\n=======================================================");
+                System.out.println(" [DEV FALLBACK] OTP FOR " + email + " IS: " + currentOtp);
+                System.out.println("=======================================================\n");
             }
         }
 
@@ -126,29 +202,28 @@ public class EmailService {
 
     public void sendDeliveryAgentConfirmation(String email, String agentName) {
         if (email != null && !email.trim().isEmpty()) {
-            try {
+            String subject = "Welcome to Flipcart - Delivery Agent Confirmation";
+            String htmlContent = "<html><body>" +
+                    "<h3 style='color:green;'>Congratulations " + agentName + "!</h3>" +
+                    "<p>We are excited to inform you that you have been successfully added as a <strong>Delivery Agent</strong> at <b>Flipcart</b>.</p>" +
+                    "<ul>" +
+                    "<li>You are now part of one of the fastest growing e-commerce platforms.</li>" +
+                    "<li>Your job is to deliver happiness to our customers, one order at a time.</li>" +
+                    "<li>Use your login credentials to access your dashboard and start accepting orders.</li>" +
+                    "</ul>" +
+                    "<p>We wish you all the best for your new journey with Flipcart.</p>" +
+                    "<br><p>Warm regards,<br>Flipcart Team</p>" +
+                    "</body></html>";
+
+            boolean sent = sendViaHttpApi(email, subject, htmlContent);
+
+            if (!sent) {
                 sendMessageWithFallback((message) -> {
                     message.setFrom(new InternetAddress(mailUsername, "Flipcart Team"));
                     message.addRecipient(Message.RecipientType.TO, new InternetAddress(email));
-                    message.setSubject("Welcome to Flipcart - Delivery Agent Confirmation");
-
-                    String htmlContent = "<html><body>" +
-                            "<h3 style='color:green;'>Congratulations " + agentName + "!</h3>" +
-                            "<p>We are excited to inform you that you have been successfully added as a <strong>Delivery Agent</strong> at <b>Flipcart</b>.</p>" +
-                            "<ul>" +
-                            "<li>You are now part of one of the fastest growing e-commerce platforms.</li>" +
-                            "<li>Your job is to deliver happiness to our customers, one order at a time.</li>" +
-                            "<li>Use your login credentials to access your dashboard and start accepting orders.</li>" +
-                            "</ul>" +
-                            "<p>We wish you all the best for your new journey with Flipcart.</p>" +
-                            "<br><p>Warm regards,<br>Flipcart Team</p>" +
-                            "</body></html>";
-
+                    message.setSubject(subject);
                     message.setContent(htmlContent, "text/html");
                 });
-            } catch (MessagingException | UnsupportedEncodingException e) {
-                e.printStackTrace();
-                throw new RuntimeException("Failed to send delivery agent confirmation email: " + e.getMessage(), e);
             }
         }
     }
@@ -162,35 +237,35 @@ public class EmailService {
             otpValue = 100000 + rand.nextInt(900000);
             final int currentOtp = otpValue;
 
-            try {
-                sendMessageWithFallback((message) -> {
+            String subject = "Your OTP Code - ShowCart Order";
+            String htmlContent = "<html><body>" +
+                    "<h2>ShowCart - " + sub +" Verification</h2>" +
+                    "<p>Dear Customer,</p>" +
+                    "<p>Please confirm your order " + sub +" with the following OTP:</p>" +
+                    "<h3 style='color:#2e63e7; font-size:24px;'>" + currentOtp + "</h3>" +
+                    "<p>This OTP is valid for 10 minutes.</p>" +
+                    "<p>If you didn't request this "+ sub +", please contact our support team.</p>" +
+                    "<br><p>Thanks,<br>ShowCart Team</p>" +
+                    "</body></html>";
+
+            boolean sent = sendViaHttpApi(email, subject, htmlContent);
+
+            if (!sent) {
+                sent = sendMessageWithFallback((message) -> {
                     message.setFrom(new InternetAddress(mailUsername, "showcart"));
                     message.addRecipient(Message.RecipientType.TO, new InternetAddress(email));
-                    message.setSubject("Your OTP Code - ShowCart Order");
-
-                    message.setContent(
-                        "<html><body>" +
-                                "<h2>ShowCart - " + sub +" Verification</h2>" +
-                                "<p>Dear Customer,</p>" +
-                                "<p>Please confirm your order " + sub +" with the following OTP:</p>" +
-                                "<h3 style='color:#2e63e7; font-size:24px;'>" + currentOtp + "</h3>" +
-                                "<p>This OTP is valid for 10 minutes.</p>" +
-                                "<p>If you didn't request this "+ sub +", please contact our support team.</p>" +
-                                "<br><p>Thanks,<br>ShowCart Team</p>" +
-                        "</body></html>",
-                        "text/html"
-                    );
+                    message.setSubject(subject);
+                    message.setContent(htmlContent, "text/html");
                 });
-            } catch (MessagingException | UnsupportedEncodingException e) {
-                e.printStackTrace();
-                throw new RuntimeException("Failed to send OTP email: " + e.getMessage(), e);
+            }
+
+            if (!sent) {
+                System.out.println("\n=======================================================");
+                System.out.println(" [DEV FALLBACK] DELIVERY OTP FOR " + email + " IS: " + currentOtp);
+                System.out.println("=======================================================\n");
             }
         }
 
         return otpValue;
     }
-    
-    
-    
-    
 }
