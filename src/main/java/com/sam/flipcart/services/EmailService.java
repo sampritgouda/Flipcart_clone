@@ -25,15 +25,6 @@ public class EmailService {
     @Value("${spring.mail.password:iesadrgzwbbacgks}")
     private String mailPassword;
 
-    public int sendOTP(String email) {
-        int otpValue = 0;
-
-        if (email != null && !email.trim().isEmpty()) {
-            // Generate 6-digit OTP
-            Random rand = new Random();
-            otpValue = 100000 + rand.nextInt(900000);
-
-     
     private Session createSmtpSession() {
         Properties props = new Properties();
         props.put("mail.smtp.auth", "true");
