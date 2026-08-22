@@ -3,6 +3,7 @@ services:
     name: flipcart-clone
     env: docker
     plan: free
+    rootDir: .
     dockerfilePath: Dockerfile
     envVars:
       - key: PORT
